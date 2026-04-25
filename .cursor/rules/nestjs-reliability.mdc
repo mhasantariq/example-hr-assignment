@@ -1,0 +1,25 @@
+---
+description: Reliability and consistency rules for time-off and HCM sync workflows
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Reliability and Consistency
+
+- Every mutating command must support idempotency (request key + dedup persistence).
+- Protect concurrent updates with optimistic locking/version checks.
+- Wrap multi-write operations (state transition + ledger + outbox) in a transaction.
+- Do not silently ignore HCM conflicts; create reconciliation records with actionable context.
+- Use retry policies only for transient integration failures; keep terminal errors explicit.
+- Include correlation IDs in logs and outgoing HCM calls.
+
+## Example
+
+```typescript
+// ✅ same idempotency key on retry
+await this.hcmClient.applyLeave(payload, {
+  idempotencyKey: command.idempotencyKey,
+  correlationId: command.correlationId,
+});
+```
+

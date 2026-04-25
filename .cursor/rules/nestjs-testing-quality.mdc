@@ -1,0 +1,23 @@
+---
+description: Testing and code quality expectations for NestJS services
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# Testing and Quality
+
+- Add tests for every new workflow branch and state transition.
+- Prioritize high-risk scenarios: duplicate approvals, overlap windows, stale HCM snapshots, out-of-order events.
+- Unit test domain policies and validators; integration test repositories and transactions; e2e test full lifecycle.
+- Avoid broad mocks in core logic tests; verify observable behavior and invariants.
+- Use explicit error types and stable error codes for predictable API contracts.
+- Keep functions small and intention-revealing; extract helpers before complexity grows.
+
+## Example
+
+```typescript
+it('rejects approval when request version is stale', async () => {
+  await expect(service.approve(cmd)).rejects.toThrow(VersionConflictError);
+});
+```
+

@@ -1,0 +1,25 @@
+---
+description: NestJS architecture and module boundaries for scalable services
+globs: src/**/*.ts
+alwaysApply: false
+---
+
+# NestJS Architecture Standards
+
+- Organize by feature modules (`timeoff-request`, `approval`, `balance`, `hcm-sync`, `reconciliation`), not by technical layer only.
+- Keep transport concerns in `api/` (controllers, dto), use cases in `application/`, core logic in `domain/`, adapters in `infrastructure/`.
+- Controllers should orchestrate only; business decisions belong in application/domain services.
+- Repositories and external providers (HCM, queues, caches) must be injected through interfaces.
+- Enforce explicit workflow states and valid transitions in a domain policy/state machine.
+- Prefer small, single-purpose providers over large "god services".
+
+## Example
+
+```typescript
+// ✅ controller delegates business logic
+@Post(':id/approve')
+approve(@Param('id') id: string, @Body() dto: ApproveDto) {
+  return this.approvalService.approve({ requestId: id, managerId: dto.managerId });
+}
+```
+
